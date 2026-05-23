@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Plants{% endblock %}
+
+{% block content %}
+<div data-section="plants" class="fade-in">
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="mb-0"><i class="bi bi-flower1 me-2"></i>Plant catalog</h2>
+  <a href="{{ url_for('plants.new') }}" class="btn btn-primary">
+    <i class="bi bi-plus-lg"></i> Add plant
+  </a>
+</div>
+
+{% if plants %}
+  <div class="card">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0 align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>Scientific name</th>
+            <th>Common name</th>
+            <th>Conservation status</th>
+            <th>Collection regions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in plants %}
+          <tr>
+            <td><em>{{ p.plt_scientific_name }}</em></td>
+            <td>{{ p.plt_common_name or '—' }}</td>
+            <td>
+              {% if p.plt_conservation_status %}
+                <span class="badge bg-secondary">{{ p.plt_conservation_status }}</span>
+              {% else %}—{% endif %}
+            </td>
+            <td>{{ p.regions or '—' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p class="text-body-secondary small mt-3">
+    Showing {{ plants|length }} plant{{ '' if plants|length == 1 else 's' }}.
+  </p>
+{% else %}
+  <div class="text-center py-5 text-body-secondary">
+    <p class="mb-3">No plants catalogued yet.</p>
+    <a href="{{ url_for('plants.new') }}" class="btn btn-primary">
+      Add the first plant
+    </a>
+  </div>
+{% endif %}
+</div>
+{% endblock %}

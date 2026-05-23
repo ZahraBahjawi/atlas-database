@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block title %}Welcome{% endblock %}
+
+{% block content %}
+<div class="atlas-hero p-5 mb-4 fade-in">
+  {% if current_user.is_authenticated %}
+    <span class="badge text-uppercase fw-bold mb-2"
+          style="background: rgba(46,125,50,0.15); color: var(--atlas-primary); letter-spacing: 1.5px; padding: 0.5em 0.9em;">
+      <i class="bi bi-flower3"></i> Welcome back
+    </span>
+    <h1 class="display-4 fw-bold mb-2">
+      Hello, {{ current_user.first_name }}.
+    </h1>
+    <p class="lead mb-0" style="position: relative; z-index: 1;">
+      Signed in as <strong>{{ current_user.email }}</strong>
+      &middot; <span class="badge user-role-badge">{{ current_user.role_label }}</span>
+    </p>
+  {% else %}
+    <span class="badge text-uppercase fw-bold mb-2"
+          style="background: rgba(46,125,50,0.15); color: var(--atlas-primary); letter-spacing: 1.5px; padding: 0.5em 0.9em;">
+      <i class="bi bi-flower3"></i> Flora &amp; Drug Discovery
+    </span>
+    <h1 class="display-4 fw-bold mb-2">Atlas — Where Moroccan flora meets drug discovery</h1>
+    <p class="lead mb-4">
+      A centralized database for plant compounds, protein targets,
+      and the docking simulations that link them.
+    </p>
+    <div class="d-flex gap-2 flex-wrap">
+      <a href="{{ url_for('auth.signup') }}" class="btn btn-primary btn-lg">
+        <i class="bi bi-person-plus"></i> Register
+      </a>
+      <a href="{{ url_for('auth.login') }}" class="btn btn-outline-secondary btn-lg">
+        Sign in
+      </a>
+    </div>
+  {% endif %}
+</div>
+
+<h5 class="text-uppercase fw-bold mb-3"
+    style="color: var(--atlas-muted); font-size: 0.78rem; letter-spacing: 1.2px;">
+  At a glance
+</h5>
+<div class="row g-3 mb-5 fade-in">
+  <div class="col-sm-6 col-lg-3">
+    <div class="card stat-card h-100"
+         style="--stat-color: var(--sec-plant); --stat-color-bg: var(--sec-plant-bg);">
+      <div class="card-body">
+        <div class="stat-icon"><i class="bi bi-flower1"></i></div>
+        <div class="stat-value">{{ counts.plants }}</div>
+        <div class="text-body-secondary fw-semibold mt-1">plants catalogued</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card stat-card h-100"
+         style="--stat-color: var(--sec-compound); --stat-color-bg: var(--sec-compound-bg);">
+      <div class="card-body">
+        <div class="stat-icon"><i class="bi bi-droplet-half"></i></div>
+        <div class="stat-value">{{ counts.compounds }}</div>
+        <div class="text-body-secondary fw-semibold mt-1">compounds</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card stat-card h-100"
+         style="--stat-color: var(--sec-protein); --stat-color-bg: var(--sec-protein-bg);">
+      <div class="card-body">
+        <div class="stat-icon"><i class="bi bi-bezier2"></i></div>
+        <div class="stat-value">{{ counts.proteins }}</div>
+        <div class="text-body-secondary fw-semibold mt-1">protein targets</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card stat-card h-100"
+         style="--stat-color: var(--sec-docking); --stat-color-bg: var(--sec-docking-bg);">
+      <div class="card-body">
+        <div class="stat-icon"><i class="bi bi-link-45deg"></i></div>
+        <div class="stat-value">{{ counts.simulations }}</div>
+        <div class="text-body-secondary fw-semibold mt-1">docking simulations</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 fade-in">
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <h5 class="mb-3 d-flex align-items-center" style="color: var(--atlas-primary);">
+          <span class="stat-icon me-2"
+                style="--stat-color: var(--atlas-primary); --stat-color-bg: var(--atlas-mint); width: 2rem; height: 2rem;">
+            <i class="bi bi-people"></i>
+          </span>
+          Researcher roles
+        </h5>
+        <ul class="list-group list-group-flush">
+          {% for role in roles %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <span>{{ role }}</span>
+              <i class="bi bi-chevron-right text-body-secondary"></i>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <h5 class="mb-3 d-flex align-items-center" style="color: var(--sec-plant);">
+          <span class="stat-icon me-2"
+                style="--stat-color: var(--sec-plant); --stat-color-bg: var(--sec-plant-bg); width: 2rem; height: 2rem;">
+            <i class="bi bi-geo-alt"></i>
+          </span>
+          Collection regions
+        </h5>
+        <ul class="list-group list-group-flush">
+          {% for region in regions %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <span>{{ region }}</span>
+              <i class="bi bi-chevron-right text-body-secondary"></i>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if current_user.is_authenticated %}
+<div class="mt-5 p-4 rounded-3 fade-in"
+     style="background: linear-gradient(135deg, var(--atlas-mint) 0%, #F1F8E9 100%); border: 1px solid var(--atlas-fern);">
+  <h6 class="text-uppercase fw-bold mb-2"
+      style="color: var(--atlas-primary); font-size: 0.78rem; letter-spacing: 1.2px;">
+    <i class="bi bi-lightning-charge-fill"></i> Quick actions
+  </h6>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{{ url_for('plants.new') }}" class="btn btn-sm"
+       style="background: var(--sec-plant-bg); color: var(--sec-plant); border: 1px solid color-mix(in srgb, var(--sec-plant) 30%, white);">
+      <i class="bi bi-plus-lg"></i> Add plant
+    </a>
+    <a href="{{ url_for('compounds.new') }}" class="btn btn-sm"
+       style="background: var(--sec-compound-bg); color: var(--sec-compound); border: 1px solid color-mix(in srgb, var(--sec-compound) 30%, white);">
+      <i class="bi bi-plus-lg"></i> Add compound
+    </a>
+    <a href="{{ url_for('proteins.new') }}" class="btn btn-sm"
+       style="background: var(--sec-protein-bg); color: var(--sec-protein); border: 1px solid color-mix(in srgb, var(--sec-protein) 30%, white);">
+      <i class="bi bi-plus-lg"></i> Add protein
+    </a>
+    <a href="{{ url_for('docking.run') }}" class="btn btn-sm"
+       style="background: var(--sec-docking-bg); color: var(--sec-docking); border: 1px solid color-mix(in srgb, var(--sec-docking) 30%, white);">
+      <i class="bi bi-play-circle"></i> Run docking
+    </a>
+    <a href="{{ url_for('search.efficacy') }}" class="btn btn-sm"
+       style="background: var(--sec-search-bg); color: var(--sec-search); border: 1px solid color-mix(in srgb, var(--sec-search) 30%, white);">
+      <i class="bi bi-search"></i> Search efficacy
+    </a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

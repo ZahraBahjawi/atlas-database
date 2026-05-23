@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Compound efficacy{% endblock %}
+
+{% block content %}
+<div data-section="search" class="fade-in">
+<h2 class="mb-1"><i class="bi bi-search me-2"></i>Query compound efficacy</h2>
+<p class="text-body-secondary mb-4">
+  Find every compound whose docking score against a chosen protein meets
+  a binding-strength threshold. Ranked strongest-first.
+</p>
+
+<div class="card mb-4">
+  <div class="card-body p-4">
+    <form method="GET" class="row g-3 align-items-end">
+      <div class="col-md-6">
+        <label for="protein_id" class="form-label fw-semibold">Target protein</label>
+        <select id="protein_id" name="protein_id" class="form-select" required>
+          <option value="">— Choose a protein —</option>
+          {% for p in protein_choices %}
+            <option value="{{ p.prt_id }}"
+                    {% if selected_protein and selected_protein.prt_id == p.prt_id %}selected{% endif %}>
+              {{ p.prt_pdb_code }} — {{ p.prt_name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label for="threshold" class="form-label fw-semibold">Score ≤ (kcal/mol)</label>
+        <input type="number" step="0.1" min="-25" max="5"
+               id="threshold" name="threshold" class="form-control"
+               value="{{ threshold }}">
+        <div class="form-text">More negative = stronger.</div>
+      </div>
+      <div class="col-md-3">
+        <button type="submit" class="btn btn-primary w-100">
+          <i class="bi bi-search"></i> Search
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if selected_protein %}
+  <div class="d-flex justify-content-between align-items-end mb-3">
+    <h5 class="mb-0">
+      Results for <code>{{ selected_protein.prt_pdb_code }}</code>
+      <span class="text-body-secondary fw-normal">— {{ selected_protein.prt_name }}</span>
+    </h5>
+    <span class="text-body-secondary small">
+      {{ results|length }} hit{{ '' if results|length == 1 else 's' }}
+      with score ≤ {{ threshold }} kcal/mol
+    </span>
+  </div>
+
+  {% if results %}
+    <div class="card">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>#</th>
+              <th>Compound</th>
+              <th>Source plant(s)</th>
+              <th>Formula</th>
+              <th class="text-end">MW</th>
+              <th class="text-end">Score</th>
+              <th>Software</th>
+              <th>When</th>
+              <th>Researcher</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in results %}
+            <tr>
+              <td class="text-body-secondary">{{ loop.index }}</td>
+              <td class="fw-semibold">{{ r.compound_name }}</td>
+              <td><em class="small">{{ r.source_plants or '—' }}</em></td>
+              <td><code>{{ r.formula or '—' }}</code></td>
+              <td class="text-end small">
+                {% if r.mw is not none %}{{ "%.1f"|format(r.mw) }}{% else %}—{% endif %}
+              </td>
+              <td class="text-end fw-bold {% if r.score <= -10 %}text-success{% elif r.score >= -6 %}text-warning{% endif %}">
+                {{ "%.3f"|format(r.score) }}
+              </td>
+              <td><span class="badge bg-light text-dark">{{ r.software_label }}</span></td>
+              <td class="text-body-secondary small">{{ r.sim_datetime.strftime('%Y-%m-%d') }}</td>
+              <td class="small">{{ r.researcher }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p class="text-body-secondary small mt-3">
+      Sorted by score ascending (most negative = strongest binding first).
+      Scores ≤ −10 highlighted green.
+    </p>
+  {% else %}
+    <div class="alert alert-info">
+      No simulations found for this protein with score ≤ {{ threshold }} kcal/mol.
+      Try relaxing the threshold (e.g. <a href="?protein_id={{ selected_protein.prt_id }}&threshold=-5.0">≤ −5.0</a>)
+      or log more simulations against this target.
+    </div>
+  {% endif %}
+{% else %}
+  <div class="text-center py-5 text-body-secondary">
+    <p>Pick a protein and threshold above to search.</p>
+  </div>
+{% endif %}
+</div>
+{% endblock %}

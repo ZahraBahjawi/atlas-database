@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Add plant{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <h2 class="mb-1">Add new plant species</h2>
+    <p class="text-body-secondary mb-4">
+      Catalog a Moroccan medicinal plant. The collection-region selection
+      satisfies the PLANT–REGION M:N relationship.
+    </p>
+
+    <div class="card">
+      <div class="card-body p-4">
+        <form method="POST" novalidate>
+          {{ form.hidden_tag() }}
+
+          <div class="mb-3">
+            {{ form.scientific_name.label(class="form-label fw-semibold") }}
+            {{ form.scientific_name(class="form-control",
+                                    placeholder="e.g., Argania spinosa") }}
+            <div class="form-text">Genus + species. Stored UNIQUE.</div>
+            {% for err in form.scientific_name.errors %}
+              <div class="form-text text-danger">{{ err }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="mb-3">
+            {{ form.common_name.label(class="form-label fw-semibold") }}
+            {{ form.common_name(class="form-control",
+                                placeholder="e.g., Argan tree") }}
+            {% for err in form.common_name.errors %}
+              <div class="form-text text-danger">{{ err }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="mb-3">
+            {{ form.conservation_status.label(class="form-label fw-semibold") }}
+            {{ form.conservation_status(class="form-select") }}
+            <div class="form-text">IUCN Red List category, if known.</div>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label fw-semibold">{{ form.region_ids.label.text }}</label>
+            <div class="form-text mb-2">
+              Where the species grows. Select all that apply.
+            </div>
+            <div class="row">
+              {% for subfield in form.region_ids %}
+                <div class="col-md-6">
+                  <div class="form-check">
+                    {{ subfield(class="form-check-input") }}
+                    {{ subfield.label(class="form-check-label") }}
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between">
+            <a href="{{ url_for('plants.index') }}"
+               class="btn btn-outline-secondary">Cancel</a>
+            {{ form.submit(class="btn btn-primary") }}
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

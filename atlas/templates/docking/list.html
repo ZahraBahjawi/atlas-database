@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Docking simulations{% endblock %}
+
+{% block content %}
+<div data-section="docking" class="fade-in">
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="mb-0"><i class="bi bi-link-45deg me-2"></i>Docking simulations</h2>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('docking.new') }}" class="btn btn-outline-secondary">
+      <i class="bi bi-pencil"></i> Log existing result
+    </a>
+    <a href="{{ url_for('docking.run') }}" class="btn btn-primary">
+      <i class="bi bi-play-circle"></i> Run new docking
+    </a>
+  </div>
+</div>
+
+{% if sims %}
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>When</th>
+          <th>Compound</th>
+          <th>Protein</th>
+          <th>Software</th>
+          <th class="text-end">Score (kcal/mol)</th>
+          <th>Researcher</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in sims %}
+        <tr>
+          <td class="text-body-secondary small">
+            {{ s.sim_datetime.strftime('%Y-%m-%d %H:%M') }}
+          </td>
+          <td>{{ s.compound_name }}</td>
+          <td>
+            <code class="me-1">{{ s.prt_pdb_code }}</code>
+            <span class="text-body-secondary small">{{ s.protein_name }}</span>
+          </td>
+          <td><span class="badge bg-light">{{ s.software_label }}</span></td>
+          <td class="text-end fw-bold
+                     {% if s.score <= -8 %}text-success
+                     {% elif s.score >= -5 %}text-danger
+                     {% endif %}">
+            {{ "%.3f"|format(s.score) }}
+          </td>
+          <td class="small">{{ s.researcher_name }}</td>
+          <td class="text-end">
+            <a href="{{ url_for('docking.view', sim_id=s.sim_id) }}"
+               class="btn btn-sm btn-outline-secondary"
+               title="{{ 'View 3D + details' if s.has_3d else 'View details' }}">
+              {% if s.has_3d %}
+                <i class="bi bi-box"></i> 3D
+              {% else %}
+                <i class="bi bi-eye"></i> View
+              {% endif %}
+            </a>
+          </td>
+        </tr>
+        {% if s.sim_notes %}
+        <tr>
+          <td></td>
+          <td colspan="6" class="text-body-secondary small fst-italic">
+            "{{ s.sim_notes }}"
+          </td>
+        </tr>
+        {% endif %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<p class="text-body-secondary small mt-3">
+  Showing {{ sims|length }} simulation{{ '' if sims|length == 1 else 's' }}.
+  Rows with a <strong><i class="bi bi-box"></i> 3D</strong> badge include a
+  3D viewer for the docked pose. Scores ≤ −8 in green, ≥ −5 in red.
+</p>
+{% else %}
+<div class="text-center py-5 text-body-secondary">
+  <p class="mb-3">No simulations yet.</p>
+  <a href="{{ url_for('docking.run') }}" class="btn btn-primary">
+    <i class="bi bi-play-circle"></i> Run the first docking
+  </a>
+</div>
+{% endif %}
+</div>
+{% endblock %}

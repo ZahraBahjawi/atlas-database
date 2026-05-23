@@ -1,0 +1,22 @@
+# Atlas — Python dependencies
+# Install with:  python -m pip install -r requirements.txt
+
+# --- web framework ---
+Flask==3.0.3                # micro-framework for the web app
+Flask-Login==0.6.3          # session-based auth (researcher login)
+Flask-WTF==1.2.1            # form handling + CSRF protection
+email-validator==2.2.0      # required by WTForms Email() validator
+
+# --- PostgreSQL driver ---
+psycopg[binary]==3.2.3      # modern PostgreSQL driver (replaces psycopg2)
+
+# --- utilities ---
+python-dotenv==1.0.1        # loads .env files for config
+bcrypt==4.2.0               # password hashing for the auth layer
+
+# --- dev / debugging ---
+Werkzeug==3.0.4             # explicit pin (Flask dependency, useful for debug toolbar)
+
+# --- testing ---
+pytest==8.3.3               # test harness
+

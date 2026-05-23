@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Log simulation{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <h2 class="mb-1">Log docking simulation</h2>
+    <p class="text-body-secondary mb-4">
+      Recorded as run by <strong>{{ current_user.full_name }}</strong>
+      ({{ current_user.email }}). Datetime is set automatically.
+    </p>
+
+    <div class="card">
+      <div class="card-body p-4">
+        <form method="POST" novalidate>
+          {{ form.hidden_tag() }}
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              {{ form.cmp_id.label(class="form-label fw-semibold") }}
+              {{ form.cmp_id(class="form-select") }}
+              {% for err in form.cmp_id.errors %}
+                <div class="form-text text-danger">{{ err }}</div>
+              {% endfor %}
+            </div>
+            <div class="col-md-6 mb-3">
+              {{ form.prt_id.label(class="form-label fw-semibold") }}
+              {{ form.prt_id(class="form-select") }}
+              {% for err in form.prt_id.errors %}
+                <div class="form-text text-danger">{{ err }}</div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              {{ form.sw_id.label(class="form-label fw-semibold") }}
+              {{ form.sw_id(class="form-select") }}
+              <div class="form-text">Captured per-run for reproducibility (BR-9).</div>
+              {% for err in form.sw_id.errors %}
+                <div class="form-text text-danger">{{ err }}</div>
+              {% endfor %}
+            </div>
+            <div class="col-md-6 mb-3">
+              {{ form.score.label(class="form-label fw-semibold") }}
+              {{ form.score(class="form-control",
+                            step="0.001", min="-25", max="5",
+                            placeholder="e.g., -8.420") }}
+              <div class="form-text">More negative = stronger binding.</div>
+              {% for err in form.score.errors %}
+                <div class="form-text text-danger">{{ err }}</div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="mb-4">
+            {{ form.notes.label(class="form-label fw-semibold") }}
+            {{ form.notes(class="form-control", rows="3",
+                          placeholder="Parameter set, anomalies, observations…") }}
+            {% for err in form.notes.errors %}
+              <div class="form-text text-danger">{{ err }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="d-flex justify-content-between">
+            <a href="{{ url_for('docking.index') }}" class="btn btn-outline-secondary">Cancel</a>
+            {{ form.submit(class="btn btn-primary") }}
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

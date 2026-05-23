@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Run docking{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-10">
+    <h2 class="mb-1">Run docking simulation</h2>
+    <p class="text-body-secondary mb-4">
+      Atlas converts the selected compound&rsquo;s SMILES to a 3D ligand
+      via Open Babel, then docks it against the uploaded receptor with
+      AutoDock Vina. The simulation runs on this machine.
+    </p>
+
+    <form method="POST" enctype="multipart/form-data" novalidate>
+      {{ form.hidden_tag() }}
+
+      <div class="card mb-4">
+        <div class="card-body p-4">
+          <h6 class="text-uppercase text-body-secondary fw-bold mb-3"
+              style="letter-spacing:1px; font-size:0.75rem;">
+            What to dock
+          </h6>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              {{ form.cmp_id.label(class="form-label fw-semibold") }}
+              {{ form.cmp_id(class="form-select") }}
+              <div class="form-text">SMILES is read from the COMPOUND row.</div>
+            </div>
+            <div class="col-md-6 mb-3">
+              {{ form.prt_id.label(class="form-label fw-semibold") }}
+              {{ form.prt_id(class="form-select") }}
+              <div class="form-text">For database record-keeping.</div>
+            </div>
+          </div>
+
+          <div class="mb-1">
+            {{ form.receptor_file.label(class="form-label fw-semibold") }}
+            {{ form.receptor_file(class="form-control") }}
+            <div class="form-text">
+              Prepared with AutoDockTools, Meeko, or similar.
+              Must end in <code>.pdbqt</code>.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mb-4">
+        <div class="card-body p-4">
+          <h6 class="text-uppercase text-body-secondary fw-bold mb-3"
+              style="letter-spacing:1px; font-size:0.75rem;">
+            Search box
+          </h6>
+          <p class="text-body-secondary small mb-3">
+            Define the rectangular region (Ångström) around the receptor's
+            binding site where Vina will search. If you don't know the
+            active-site coordinates, check the published binding site for
+            this protein in the literature or the PDB site.
+          </p>
+
+          <div class="row g-2 mb-2">
+            <div class="col">
+              <label class="form-label small fw-semibold">Center X</label>
+              {{ form.center_x(class="form-control", step="0.01") }}
+            </div>
+            <div class="col">
+              <label class="form-label small fw-semibold">Center Y</label>
+              {{ form.center_y(class="form-control", step="0.01") }}
+            </div>
+            <div class="col">
+              <label class="form-label small fw-semibold">Center Z</label>
+              {{ form.center_z(class="form-control", step="0.01") }}
+            </div>
+            <div class="col">
+              <label class="form-label small fw-semibold">Size X</label>
+              {{ form.size_x(class="form-control", step="1") }}
+            </div>
+            <div class="col">
+              <label class="form-label small fw-semibold">Size Y</label>
+              {{ form.size_y(class="form-control", step="1") }}
+            </div>
+            <div class="col">
+              <label class="form-label small fw-semibold">Size Z</label>
+              {{ form.size_z(class="form-control", step="1") }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mb-4">
+        <div class="card-body p-4">
+          {{ form.notes.label(class="form-label fw-semibold") }}
+          {{ form.notes(class="form-control", rows=2,
+                        placeholder="Optional — anything noteworthy about this run.") }}
+        </div>
+      </div>
+
+      <div class="alert alert-warning small d-flex align-items-center">
+        <i class="bi bi-clock-history me-2" style="font-size:1.2rem;"></i>
+        <div>
+          <strong>This page will hang for 30 seconds to 2 minutes</strong>
+          while Vina runs. Don't close the tab — when it finishes you'll be
+          redirected to the simulations list with the score.
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-between">
+        <a href="{{ url_for('docking.index') }}" class="btn btn-outline-secondary">
+          Cancel
+        </a>
+        {{ form.submit(class="btn btn-primary") }}
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+{% block title %}Docking #{{ sim.sim_id }}{% endblock %}
+
+{% block content %}
+
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb small">
+    <li class="breadcrumb-item">
+      <a href="{{ url_for('docking.index') }}">Docking simulations</a>
+    </li>
+    <li class="breadcrumb-item active">#{{ sim.sim_id }}</li>
+  </ol>
+</nav>
+
+<div class="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-3">
+  <div>
+    <h2 class="mb-1">{{ sim.compound_name }}</h2>
+    <p class="text-body-secondary mb-0">
+      docked against
+      <code class="me-1">{{ sim.prt_pdb_code }}</code>
+      {{ sim.protein_name }}
+    </p>
+  </div>
+
+  <div class="text-end">
+    <div class="display-5 fw-bold
+                {% if sim.score <= -8 %}text-success
+                {% elif sim.score >= -5 %}text-danger
+                {% endif %}">
+      {{ "%.3f"|format(sim.score) }}
+    </div>
+    <div class="text-body-secondary small">kcal/mol</div>
+  </div>
+</div>
+
+{% if receptor_url and ligand_url %}
+
+  <div class="card mb-3">
+    <div class="card-body p-0 position-relative">
+      <div id="mol-viewer" style="width:100%; height:620px; position:relative;"></div>
+      <div id="viewer-loading"
+           class="position-absolute top-50 start-50 translate-middle text-body-secondary">
+        <div class="spinner-border" role="status"></div>
+        <div class="small mt-2">Loading structure…</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-body p-3 d-flex flex-wrap align-items-center gap-2 small">
+      <span class="text-body-secondary me-2 fw-semibold">Protein:</span>
+      <button class="btn btn-sm btn-outline-secondary" onclick="setProteinStyle('cartoon')">Cartoon</button>
+      <button class="btn btn-sm btn-outline-secondary" onclick="setProteinStyle('surface')">Surface</button>
+      <button class="btn btn-sm btn-outline-secondary" onclick="setProteinStyle('stick')">Sticks</button>
+      <button class="btn btn-sm btn-outline-secondary" onclick="setProteinStyle('hide')">Hide</button>
+
+      <span class="vr mx-2"></span>
+      <span class="text-body-secondary me-2 fw-semibold">View:</span>
+      <button class="btn btn-sm btn-outline-secondary" onclick="zoomToLigand()">Zoom to ligand</button>
+      <button class="btn btn-sm btn-outline-secondary" onclick="resetView()">Reset view</button>
+      <button class="btn btn-sm btn-outline-secondary" onclick="toggleSpin()">
+        <i class="bi bi-arrow-repeat"></i> Spin
+      </button>
+
+      <span class="ms-auto text-body-secondary small">
+        Drag to rotate · Scroll to zoom · Shift-drag to translate
+      </span>
+    </div>
+  </div>
+
+{% else %}
+
+  <div class="alert alert-info">
+    <i class="bi bi-info-circle"></i>
+    This simulation was logged manually (or its structural files are no longer on disk).
+    Only simulations created via <strong>Run new docking</strong> include 3D structures.
+  </div>
+
+{% endif %}
+
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <h6 class="text-uppercase text-body-secondary fw-bold mb-3"
+            style="font-size:0.7rem; letter-spacing:1px;">
+          Compound
+        </h6>
+        <dl class="row mb-0 small">
+          <dt class="col-5">Name</dt>
+          <dd class="col-7">{{ sim.compound_name }}</dd>
+
+          <dt class="col-5">Formula</dt>
+          <dd class="col-7"><code>{{ sim.cmp_molecular_formula or '—' }}</code></dd>
+
+          <dt class="col-5">MW</dt>
+          <dd class="col-7">
+            {% if sim.cmp_molecular_weight is not none %}
+              {{ "%.3f"|format(sim.cmp_molecular_weight) }} g/mol
+            {% else %}—{% endif %}
+          </dd>
+
+          <dt class="col-5">SMILES</dt>
+          <dd class="col-7">
+            <code class="small text-break">{{ sim.cmp_smiles }}</code>
+          </dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <h6 class="text-uppercase text-body-secondary fw-bold mb-3"
+            style="font-size:0.7rem; letter-spacing:1px;">
+          Run details
+        </h6>
+        <dl class="row mb-0 small">
+          <dt class="col-5">Software</dt>
+          <dd class="col-7">
+            <span class="badge bg-light">{{ sim.software_label }}</span>
+          </dd>
+
+          <dt class="col-5">Researcher</dt>
+          <dd class="col-7">{{ sim.researcher_name }}</dd>
+
+          <dt class="col-5">Run at</dt>
+          <dd class="col-7">{{ sim.sim_datetime.strftime('%Y-%m-%d %H:%M:%S') }}</dd>
+
+          <dt class="col-5">Score</dt>
+          <dd class="col-7 fw-bold">
+            {{ "%.3f"|format(sim.score) }} kcal/mol
+          </dd>
+        </dl>
+        {% if sim.sim_notes %}
+          <hr class="my-3">
+          <div class="small text-body-secondary fst-italic">
+            "{{ sim.sim_notes }}"
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if receptor_url and ligand_url %}
+<script src="https://3Dmol.org/build/3Dmol-min.js"></script>
+<script>
+const RECEPTOR_URL = "{{ receptor_url }}";
+const LIGAND_URL   = "{{ ligand_url }}";
+
+let viewer;
+let receptorModel, ligandModel;
+let proteinStyle = "cartoon";
+let spinning = false;
+
+const PALETTE = {
+  proteinCartoon: { cartoon: { color: "#2E7D32" } },
+  proteinSurface: { surface:  { opacity: 0.55, color: "#A5D6A7" } },
+  proteinStick:   { stick:    { color: "#2E7D32", radius: 0.12 } },
+  ligandStick:    { stick:    { colorscheme: "greenCarbon", radius: 0.22 } },
+};
+
+async function fetchText(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error("Failed to fetch " + url);
+  return await r.text();
+}
+
+async function init() {
+  viewer = $3Dmol.createViewer("mol-viewer", { backgroundColor: "white" });
+
+  const recvText = await fetchText(RECEPTOR_URL);
+  receptorModel = viewer.addModel(recvText, "pdbqt");
+  receptorModel.setStyle({}, PALETTE.proteinCartoon);
+
+  const ligText = await fetchText(LIGAND_URL);
+  ligandModel = viewer.addModel(ligText, "pdbqt");
+  ligandModel.setStyle({}, PALETTE.ligandStick);
+
+  zoomToLigand();
+  document.getElementById("viewer-loading").style.display = "none";
+}
+
+function setProteinStyle(name) {
+  proteinStyle = name;
+  if (name === "hide") {
+    receptorModel.setStyle({}, {});
+  } else if (name === "cartoon") {
+    receptorModel.setStyle({}, PALETTE.proteinCartoon);
+  } else if (name === "surface") {
+    // Use addSurface for transparent surface
+    receptorModel.setStyle({}, PALETTE.proteinCartoon);
+    viewer.removeAllSurfaces();
+    viewer.addSurface($3Dmol.SurfaceType.VDW, PALETTE.proteinSurface.surface, { model: receptorModel });
+  } else if (name === "stick") {
+    receptorModel.setStyle({}, PALETTE.proteinStick);
+  }
+  if (name !== "surface") viewer.removeAllSurfaces();
+  viewer.render();
+}
+
+function zoomToLigand() {
+  viewer.zoomTo({ model: ligandModel });
+  viewer.zoom(0.7);
+  viewer.render();
+}
+
+function resetView() {
+  viewer.zoomTo();
+  viewer.render();
+}
+
+function toggleSpin() {
+  spinning = !spinning;
+  viewer.spin(spinning ? "y" : false);
+}
+
+init().catch(err => {
+  document.getElementById("viewer-loading").innerHTML =
+    '<div class="alert alert-danger m-3">Failed to load 3D structure: ' + err.message + '</div>';
+});
+</script>
+{% endif %}
+
+{% endblock %}

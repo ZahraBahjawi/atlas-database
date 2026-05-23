@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Create account{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7 col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h3 class="mb-1">Register as a researcher</h3>
+        <p class="text-body-secondary small mb-4">
+          Atlas is restricted to authenticated AUI researchers (BR-2).
+        </p>
+        <form method="POST" novalidate>
+          {{ form.hidden_tag() }}
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              {{ form.first_name.label(class="form-label") }}
+              {{ form.first_name(class="form-control") }}
+              {% for err in form.first_name.errors %}
+                <div class="form-text text-danger">{{ err }}</div>
+              {% endfor %}
+            </div>
+            <div class="col-md-6 mb-3">
+              {{ form.last_name.label(class="form-label") }}
+              {{ form.last_name(class="form-control") }}
+              {% for err in form.last_name.errors %}
+                <div class="form-text text-danger">{{ err }}</div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="mb-3">
+            {{ form.email.label(class="form-label") }}
+            {{ form.email(class="form-control", placeholder="firstname.lastname@aui.ma") }}
+            {% for err in form.email.errors %}
+              <div class="form-text text-danger">{{ err }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="mb-3">
+            {{ form.role_id.label(class="form-label") }}
+            {{ form.role_id(class="form-select") }}
+            {% for err in form.role_id.errors %}
+              <div class="form-text text-danger">{{ err }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              {{ form.password.label(class="form-label") }}
+              {{ form.password(class="form-control", autocomplete="new-password") }}
+              <div class="form-text">At least 8 characters.</div>
+              {% for err in form.password.errors %}
+                <div class="form-text text-danger">{{ err }}</div>
+              {% endfor %}
+            </div>
+            <div class="col-md-6 mb-3">
+              {{ form.confirm.label(class="form-label") }}
+              {{ form.confirm(class="form-control", autocomplete="new-password") }}
+              {% for err in form.confirm.errors %}
+                <div class="form-text text-danger">{{ err }}</div>
+              {% endfor %}
+            </div>
+          </div>
+
+          {{ form.submit(class="btn btn-primary w-100") }}
+        </form>
+      </div>
+    </div>
+    <p class="text-center small mt-3 text-body-secondary">
+      Already registered? <a href="{{ url_for('auth.login') }}">Sign in.</a>
+    </p>
+  </div>
+</div>
+{% endblock %}
